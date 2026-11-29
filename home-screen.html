@@ -3,23 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0f0f11">
+<meta name="theme-color" content="#101419">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Bike Home</title>
 <style>
   :root {
     color-scheme: dark;
-    --page: #000;
-    --surface: #0f0f11;
-    --pill: #232327;
-    --pill-active: #303035;
-    --ink: #f2f2f4;
-    --muted: #9a9aa2;
-    --map-bg: #1b1b1e;
+    --page: #090b0e;
+    --surface: #101419;
+    --pill: #1a2028;
+    --pill-active: #282f39;
+    --ink: #f1f4f8;
+    --muted: #a8b2c0;
+    --map-bg: #191e25;
+    --line: #303844;
+    --glyph: #c7d0df;
+    --destination: #ff737d;
+    --display-font: ui-monospace, "SFMono-Regular", Consolas, monospace;
     --bike-blue: #3a62c0;
     --me: #9b8cff;
-    --ok: #4dd0a0;
+    --ok: #7be5ab;
     --warn: #f2b84b;
     --danger: #e5484d;
   }
@@ -34,6 +38,8 @@
     min-height: 100dvh;
   }
   .phone {
+    position: relative;
+    overflow-x: clip;
     width: 440px;
     max-width: 100%;
     background: var(--surface);
@@ -67,7 +73,7 @@
   /* ---------- Recent searches popup ---------- */
   .recents {
     position: absolute; top: calc(100% + 8px); left: 0; right: 0;
-    background: #1d1d21;
+    background: var(--pill);
     border-radius: 16px;
     padding: 8px 6px;
     box-shadow: 0 12px 32px rgba(0,0,0,.55);
@@ -106,8 +112,11 @@
 
   /* ---------- Views ---------- */
   .view { display: flex; flex-direction: column; gap: 10px; }
-  #homeView { flex: 1; min-height: 0; overflow-y: auto; }
+  .phone > .view { flex: 1; min-height: 0; overflow-y: auto; }
   .view[hidden] { display: none; }
+  .view.is-sliding-out {
+    position: absolute; overflow: hidden; pointer-events: none; z-index: 1;
+  }
 
   /* ---------- Saved locations page ---------- */
   .page-head { display: flex; align-items: center; gap: 12px; height: 52px; }
@@ -157,10 +166,32 @@
   }
   .place-action.primary { background: #6aa8ff; color: #111; }
   .place-action.danger { color: #ff9a9e; }
-  .trip-card h2, .bike-status-head h2 { font-size: 17px; }
-  .trip-card { gap: 8px; }
+  .bike-status-head h2 { font-size: 17px; }
+  .trip-card { gap: 12px; padding: 0; border: 1px solid var(--line); background: var(--surface); }
+  .direction-heading {
+    display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 12px;
+    padding: 14px 16px; border-radius: 15px 15px 0 0; background: var(--pill);
+    scroll-margin-top: 32px;
+  }
+  .direction-heading h2, .direction-distance { font-size: 23px; font-weight: 700; }
+  .direction-meta {
+    display: block; font: 12px/1.3 var(--display-font); letter-spacing: .02em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .direction-total { margin-left: auto; text-align: right; }
+  .direction-summary { padding: 0 16px; }
+  .direction-steps { list-style: none; }
+  .direction-row {
+    display: flex; align-items: center; gap: 12px; padding: 11px 16px;
+    border-top: 1px solid var(--line);
+  }
+  .direction-row svg { flex: none; color: var(--glyph); }
+  .direction-row strong { display: block; font-size: 15px; line-height: 1.25; }
+  .direction-row .direction-meta { margin-top: 3px; }
+  .direction-destination { border-bottom: 1px solid var(--line); }
+  .direction-destination svg { color: var(--destination); }
+  .trip-actions { display: grid; gap: 8px; padding: 0 16px 14px; }
   .trip-card p, .bike-status-head p { font-size: 13px; color: var(--muted); }
-  .trip-card .place-actions { margin-top: 4px; }
   .trip-card .bike-route-status { color: var(--ok); }
   .bike-route-status:empty { position: absolute; }
   .bike-status-head { display: grid; gap: 4px; }
@@ -201,6 +232,7 @@
   .route-group[hidden] { display: none; }
 
   .pin.dest-pin { transform: translate(-50%, calc(-100% + 1px)); }
+  .dest-pin { color: var(--destination); }
   .dest-pin[hidden] { display: none; }
   .dest-pin .label {
     background: var(--ink); color: var(--surface);
@@ -241,7 +273,9 @@
   }
   @keyframes pulse { to { box-shadow: 0 0 0 14px rgba(155,140,255,0); } }
   .map.hidden-loc .me-dot { background: #6b6b72; animation: none; opacity: .7; }
-  @media (prefers-reduced-motion: reduce) { .me-dot { animation: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .me-dot, .route-line.color, .pin.route-callout { animation: none; }
+  }
 
   .friend {
     border: none; background: none; padding: 0; color: var(--ink); font: inherit; cursor: pointer;
@@ -340,10 +374,12 @@
     display: flex; align-items: center; gap: 4px; min-height: 15px;
     font-size: 12px; color: var(--muted); line-height: 1.2;
   }
+  .stat dt, .stat .unit { font-family: var(--display-font); }
   .stat dd {
     font-size: 16px; font-weight: 600; line-height: 1.2; margin-top: 4px;
   }
   .stat dt svg { flex: none; display: block; color: var(--ink); }
+  .stat .battery-charge { color: var(--ok); }
   #powerStat.on dt svg { color: var(--ok); }
   #powerStat:not(.on) dd { color: var(--muted); }
   #lockStat.unlocked dt svg { color: var(--warn); }
@@ -432,7 +468,7 @@
   .sheet-backdrop[hidden] { display: none; }
   .sheet {
     width: 440px; max-width: 100%;
-    background: #18181b;
+    background: var(--pill);
     border-radius: 22px 22px 0 0;
     padding: 10px 20px 28px;
     animation: rise .25s ease-out;
@@ -534,7 +570,7 @@
     <!-- Destination -->
     <div class="pin dest-pin" id="destPin" hidden>
       <span class="label" id="destLabel"></span>
-      <svg width="22" height="28" viewBox="0 0 22 28"><path d="M11 27 C4 18 1 14 1 10 a10 10 0 0 1 20 0 c0 4-3 8-10 17z" fill="#f2f2f4"/><circle cx="11" cy="10" r="4" fill="#111"/></svg>
+      <svg width="22" height="28" viewBox="0 0 22 28" aria-hidden="true"><path d="M11 27 C4 18 1 14 1 10 a10 10 0 0 1 20 0 c0 4-3 8-10 17z" fill="currentColor"/><circle cx="11" cy="10" r="4" fill="#111"/></svg>
     </div>
 
     <!-- Friends (tap a friend for details) -->
@@ -567,14 +603,29 @@
   </section>
 
   <section class="place-details trip-card" id="tripCard" aria-labelledby="tripHeading" hidden>
-    <h2 id="tripHeading"></h2>
-    <p id="tripSummary"></p>
-    <button type="button" class="place-action primary" id="sendRoute">Send to bike</button>
-    <div class="place-actions">
-      <button class="place-action" id="shareTrip">Share location &amp; ETA</button>
-      <button class="place-action" id="arriveTrip">I’ve arrived</button>
+    <header class="direction-heading" id="directionHeading">
+      <div><span class="direction-meta">Route details</span><h2 id="tripHeading">Directions</h2></div>
+      <div class="direction-total">
+        <span class="direction-meta" id="tripEstimate"></span>
+        <span class="direction-distance" id="tripDistance"></span>
+      </div>
+    </header>
+    <p class="direction-summary" id="tripSummary"></p>
+    <ol class="direction-steps" id="directionSteps" aria-label="Turn-by-turn preview"></ol>
+    <div class="direction-row direction-destination">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M12 22s7-7 7-12a7 7 0 1 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2"/>
+      </svg>
+      <div><span class="direction-meta">Destination</span><strong id="tripDestination"></strong></div>
     </div>
-    <p class="bike-route-status" id="bikeRouteStatus" role="status"></p>
+    <div class="trip-actions">
+      <button type="button" class="place-action primary" id="sendRoute">Send to bike</button>
+      <div class="place-actions">
+        <button class="place-action" id="shareTrip">Share location &amp; ETA</button>
+        <button class="place-action" id="arriveTrip">I’ve arrived</button>
+      </div>
+      <p class="bike-route-status" id="bikeRouteStatus" role="status"></p>
+    </div>
   </section>
 
   <!-- Bike stats + 3D bike model (swipe to rotate) -->
@@ -589,7 +640,7 @@
           <svg width="19" height="12" viewBox="0 0 34 18" fill="none" aria-hidden="true">
             <rect x="1" y="1" width="28" height="16" rx="3.5" stroke="currentColor" stroke-width="2"/>
             <rect x="30.5" y="5.5" width="2.5" height="7" rx="1" fill="currentColor"/>
-            <rect x="3.5" y="3.5" width="19" height="11" rx="1.5" fill="currentColor"/>
+            <rect class="battery-charge" x="3.5" y="3.5" width="19" height="11" rx="1.5" fill="currentColor"/>
           </svg>
           Battery
         </dt>
@@ -985,6 +1036,10 @@ window.addEventListener('load', placePins);
   const home = document.getElementById('homeView');
   const saved = document.getElementById('savedView');
   const placeView = document.getElementById('placeView');
+  const views = [home, saved, placeView];
+  let activeView;
+  let activeHash;
+  let finishViewSlide;
   const placesList = document.getElementById('placesList');
   const addPlace = document.getElementById('addPlace');
   const customRowTemplate = document.getElementById('customPlaceRow');
@@ -1015,6 +1070,10 @@ window.addEventListener('load', placePins);
   const shareSwitch = document.getElementById('shareSwitch');
   const shareTripButton = document.getElementById('shareTrip');
   const tripCard = document.getElementById('tripCard');
+  const directionHeading = document.getElementById('directionHeading');
+  const directionSteps = document.getElementById('directionSteps');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let directionsAnimation;
   const sendRouteButton = document.getElementById('sendRoute');
   const bikeRouteStatus = document.getElementById('bikeRouteStatus');
   const routeConfirmation = document.getElementById('routeConfirmation');
@@ -1050,6 +1109,63 @@ window.addEventListener('load', placePins);
     pin.dataset.y = y;
   }
 
+  const directionArrows = {
+    straight: 'M12 20V4m-6 6 6-6 6 6',
+    left: 'M19 20v-3a8 8 0 0 0-8-8H5m5-5L5 9l5 5',
+    right: 'M5 20v-3a8 8 0 0 1 8-8h6m-5-5 5 5-5 5',
+    reverse: 'M6 20v-9a6 6 0 0 1 12 0v7m-4-4 4 4 4-4',
+  };
+  const compass = ['east', 'southeast', 'south', 'southwest', 'west', 'northwest', 'north', 'northeast'];
+
+  function formatRouteDistance(miles) {
+    return miles >= 0.1 ? `${miles.toFixed(1)} mi` : `${Math.round(miles * 5280 / 10) * 10} ft`;
+  }
+
+  function renderDirections(points, minutes) {
+    const steps = [];
+    let total = 0;
+    let previous;
+    for (let index = 1; index < points.length; index++) {
+      const [x, y] = points[index];
+      const [startX, startY] = points[index - 1];
+      const dx = x - startX;
+      const dy = y - startY;
+      const length = Math.hypot(dx, dy);
+      if (!length) continue;
+      const ux = dx / length;
+      const uy = dy / length;
+      const miles = length * 0.0045; // Approximate scale for the prototype map.
+      total += miles;
+
+      let icon = 'straight';
+      let instruction = 'Continue straight';
+      if (!previous) {
+        const bearing = (Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8;
+        instruction = `Head ${compass[bearing]}`;
+      } else {
+        const [px, py] = previous;
+        const cross = px * uy - py * ux;
+        const dot = px * ux + py * uy;
+        if (dot < -0.95) {
+          icon = 'reverse';
+          instruction = 'Make a U-turn';
+        } else if (Math.abs(cross) > 0.15) {
+          icon = cross > 0 ? 'right' : 'left';
+          instruction = cross > 0 ? 'Turn right' : 'Turn left';
+        }
+      }
+      previous = [ux, uy];
+      steps.push(`<li class="direction-row">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${directionArrows[icon]}"/></svg>
+        <div><strong>${instruction}</strong><span class="direction-meta">${formatRouteDistance(miles)}</span></div>
+      </li>`);
+    }
+    directionSteps.innerHTML = steps.join('');
+    document.getElementById('tripEstimate').textContent = `Est. ${minutes} min`;
+    document.getElementById('tripDistance').textContent = formatRouteDistance(total);
+    document.getElementById('tripDestination').textContent = mapName(destination);
+  }
+
   function sentRouteMessage() {
     return sentDirections
       ? `${sentDirections.route} route to ${sentDirections.destination} sent to bike display.`
@@ -1080,7 +1196,19 @@ window.addEventListener('load', placePins);
   });
   routeConfirmation.addEventListener('close', () => renderBikeHandoff(path.getAttribute('d')));
 
-  function renderRoute() {
+  function revealDirections(opening) {
+    directionsAnimation?.cancel();
+    if (reducedMotion.matches) return;
+
+    // Reveal from the map downward while keeping the scroll target in its final position.
+    const panel = opening ? tripCard : directionSteps;
+    directionsAnimation = panel.animate([
+      { clipPath: 'inset(0 0 100% 0)', opacity: 0.55 },
+      { clipPath: 'inset(0 0 0 0)', opacity: 1 },
+    ], { duration: opening ? 520 : 340, easing: 'cubic-bezier(.2, .65, .25, 1)' });
+  }
+
+  function renderRoute({ guide = false, changed = false } = {}) {
     const routes = destination && routesFromCurrentLocation(destination);
     const route = routes?.[selectedRoute];
     let selectedPill;
@@ -1104,15 +1232,20 @@ window.addEventListener('load', placePins);
     }
     group.toggleAttribute('hidden', !selectedPill);
     callout.hidden = !selectedPill;
+    const opening = tripCard.hidden || focusRoute;
     tripCard.hidden = !route;
     renderSharing(route);
-    if (!selectedPill) { placePins(); return; }
+    if (!selectedPill) {
+      directionsAnimation?.cancel();
+      placePins();
+      return;
+    }
 
     const r = route;
-    document.getElementById('tripHeading').textContent = `To ${mapName(destination)}`;
     document.getElementById('tripSummary').textContent =
-      `${routeLabels[selectedRoute]} · ${r.minutes} min estimated · From ${originName}`;
+      `${routeLabels[selectedRoute]} · From ${originName}`;
     const points = [origin, ...r.turns, destination.point];
+    renderDirections(points, r.minutes);
     const drawing = 'M' + points.map(point => point.join(' ')).join(' L');
     path.setAttribute('d', drawing);
     routeColor.setAttribute('d', drawing);
@@ -1127,6 +1260,14 @@ window.addEventListener('load', placePins);
     routeColor.style.animationName = callout.style.animationName = 'none';
     placePins();
     routeColor.style.animationName = callout.style.animationName = '';
+    if (guide) {
+      directionHeading.scrollIntoView({
+        behavior: reducedMotion.matches ? 'instant' : 'smooth',
+        block: 'start',
+        inline: 'nearest',
+      });
+    }
+    if (opening || changed) revealDirections(opening);
     if (focusRoute) {
       focusRoute = false;
       selectedPill.focus({ preventScroll: true });
@@ -1136,9 +1277,9 @@ window.addEventListener('load', placePins);
   pills.forEach(pill => pill.addEventListener('click', () => {
     // Keep the original map demo available before a saved destination is picked.
     if (!destination) destination = places.Bar || Object.values(places)[0];
-    selectedRoute = selectedRoute === pill.dataset.route ? null : pill.dataset.route;
-    if (!selectedRoute) tripShared = false;
-    renderRoute();
+    const changed = selectedRoute !== pill.dataset.route;
+    selectedRoute = pill.dataset.route;
+    renderRoute({ guide: true, changed });
   }));
 
   function selectPlace(place) {
@@ -1149,7 +1290,7 @@ window.addEventListener('load', placePins);
     selectedRoute = 'safest';
     home.scrollTop = 0;
     focusRoute = true;
-    if (home.hidden) navigate('');
+    if (activeView !== home) navigate('');
     else renderRoute();
   }
 
@@ -1271,15 +1412,54 @@ window.addEventListener('load', placePins);
     nameInput.focus({ preventScroll: true });
   }
 
+  function slideToView(next) {
+    finishViewSlide?.();
+    const previous = activeView;
+    activeView = next;
+    if (previous === next) return;
+    if (!previous || reducedMotion.matches) {
+      views.forEach(view => { view.hidden = view !== next; });
+      return;
+    }
+
+    // Keep the previous screen in place while the new screen takes over the layout.
+    Object.assign(previous.style, {
+      top: `${previous.offsetTop}px`,
+      left: `${previous.offsetLeft}px`,
+      width: `${previous.offsetWidth}px`,
+      height: `${previous.offsetHeight}px`,
+    });
+    previous.classList.add('is-sliding-out');
+    previous.inert = true;
+    next.hidden = false;
+
+    const forward = views.indexOf(next) > views.indexOf(previous);
+    const edge = forward ? '100%' : '-100%';
+    const oppositeEdge = forward ? '-100%' : '100%';
+    const timing = { duration: 320, easing: 'cubic-bezier(.22, .7, .26, 1)', fill: 'both' };
+    const outgoing = previous.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${oppositeEdge})` }], timing);
+    const incoming = next.animate([{ transform: `translateX(${edge})` }, { transform: 'translateX(0)' }], timing);
+    finishViewSlide = () => {
+      previous.hidden = true;
+      previous.inert = false;
+      previous.classList.remove('is-sliding-out');
+      ['top', 'left', 'width', 'height'].forEach(property => previous.style.removeProperty(property));
+      outgoing.cancel();
+      incoming.cancel();
+      finishViewSlide = null;
+    };
+    incoming.onfinish = finishViewSlide;
+  }
+
   // Keep the saved list and each location accessible through browser Back and Forward.
   function showView(hash) {
+    if (activeHash === hash) return;
+    activeHash = hash;
     const inSaved = hash === '#saved' || hash.startsWith('#saved/');
     const id = hash.startsWith('#saved/') ? hash.slice('#saved/'.length) : '';
     addingPlace = id === 'add';
     currentPlaceId = Object.hasOwn(places, id) ? id : null;
-    home.hidden = inSaved;
-    saved.hidden = !inSaved || addingPlace || !!currentPlaceId;
-    placeView.hidden = !addingPlace && !currentPlaceId;
+    slideToView(addingPlace || currentPlaceId ? placeView : inSaved ? saved : home);
     window.scrollTo(0, 0);
     if (addingPlace) {
       placeHeading.textContent = 'Add a place';
