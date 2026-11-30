@@ -378,6 +378,8 @@
   .stat-row .cell:last-child { justify-content: flex-end; }
   .stat-row .cell svg { flex: none; }
   .stat-row .battery-ico { color: var(--ok); }
+  .stat-row .battery-ico .bar.off { opacity: .2; }
+  .stat-row.low .battery-ico { color: var(--warn); }
   .stat-row .range-ico { color: var(--glyph); }
   .bike-toggles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .tile {
@@ -687,16 +689,16 @@
       <svg class="battery-ico" width="34" height="18" viewBox="0 0 34 18" fill="none" aria-hidden="true">
         <rect x="1" y="1" width="28" height="16" rx="3.5" stroke="currentColor" stroke-width="2.4"/>
         <rect x="30.5" y="5.5" width="2.5" height="7" rx="1" fill="currentColor"/>
-        <path d="M8 6 V12 M13 6 V12 M18 6 V12 M23 6 V12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        <g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path class="bar" d="M8 6 V12"/><path class="bar" d="M13 6 V12"/><path class="bar" d="M18 6 V12"/><path class="bar" d="M23 6 V12"/></g>
       </svg>
-      <span><span class="visually-hidden">Battery </span>82%</span>
+      <span><span class="visually-hidden">Battery </span><span class="battery-pct">82</span>%</span>
     </div>
     <span class="divider" aria-hidden="true"></span>
     <div class="cell">
       <svg class="range-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M8.5 15.5 L15.5 8.5"/>
       </svg>
-      <span>31 miles</span>
+      <span><span class="range-miles">31</span> miles</span>
     </div>
   </div>
   <div class="bike-toggles" role="group" aria-label="Bike controls">
@@ -765,16 +767,16 @@
       <svg class="battery-ico" width="34" height="18" viewBox="0 0 34 18" fill="none" aria-hidden="true">
         <rect x="1" y="1" width="28" height="16" rx="3.5" stroke="currentColor" stroke-width="2.4"/>
         <rect x="30.5" y="5.5" width="2.5" height="7" rx="1" fill="currentColor"/>
-        <path d="M8 6 V12 M13 6 V12 M18 6 V12 M23 6 V12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        <g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path class="bar" d="M8 6 V12"/><path class="bar" d="M13 6 V12"/><path class="bar" d="M18 6 V12"/><path class="bar" d="M23 6 V12"/></g>
       </svg>
-      <span><span class="visually-hidden">Battery </span>82%</span>
+      <span><span class="visually-hidden">Battery </span><span class="battery-pct">82</span>%</span>
     </div>
     <span class="divider" aria-hidden="true"></span>
     <div class="cell">
       <svg class="range-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M8.5 15.5 L15.5 8.5"/>
       </svg>
-      <span>31 miles</span>
+      <span><span class="range-miles">31</span> miles</span>
     </div>
   </div>
   <div class="bike-toggles" role="group" aria-label="Bike controls">
@@ -1027,6 +1029,26 @@ mapToggle.addEventListener('click', () => {
 });
 new ResizeObserver(placePins).observe(mapCanvas);
 window.addEventListener('load', placePins);
+
+// Bike state shared by the route previews and bike controls.
+// Route battery figures assume a full 82% start; a trip uses up (82 - figure) points.
+const BATTERY_BASELINE = 82;
+const MILES_PER_PERCENT = 31 / 82;
+const bikeState = { power: true, locked: true, sos: false, battery: BATTERY_BASELINE };
+function batteryAfter(route) {
+  return Math.max(0, bikeState.battery - (BATTERY_BASELINE - route.battery));
+}
+function renderBattery() {
+  const pct = Math.round(bikeState.battery);
+  const miles = Math.round(pct * MILES_PER_PERCENT);
+  document.querySelectorAll('.battery-pct').forEach(el => { el.textContent = pct; });
+  document.querySelectorAll('.range-miles').forEach(el => { el.textContent = miles; });
+  document.querySelectorAll('.stat-row').forEach(row => {
+    row.classList.toggle('low', pct < 20);
+    row.querySelectorAll('.bar').forEach((bar, i) => bar.classList.toggle('off', pct <= i * 25));
+  });
+}
+renderBattery();
 
 // Saved destinations, search, and route previews
 (function () {
@@ -1374,8 +1396,9 @@ window.addEventListener('load', placePins);
     const pt = path.getPointAtLength(path.getTotalLength() * r.at);
     positionPin(callout, [pt.x, pt.y]);
     callout.style.setProperty('--route', color);
-    const fill = (23 * r.battery / 100).toFixed(1);
-    callout.innerHTML = `<svg width="22" height="12" viewBox="0 0 34 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="28" height="16" rx="3.5" stroke="currentColor" stroke-width="2.4"/><rect x="30.5" y="5.5" width="2.5" height="7" rx="1" fill="currentColor"/><rect x="3.5" y="3.5" width="${fill}" height="11" rx="1.5" fill="currentColor"/></svg><span><b>${r.battery}%</b> battery left</span><span class="eta">· ${r.minutes} min</span>`;
+    const left = batteryAfter(r);
+    const fill = (23 * left / 100).toFixed(1);
+    callout.innerHTML = `<svg width="22" height="12" viewBox="0 0 34 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="28" height="16" rx="3.5" stroke="currentColor" stroke-width="2.4"/><rect x="30.5" y="5.5" width="2.5" height="7" rx="1" fill="currentColor"/><rect x="3.5" y="3.5" width="${fill}" height="11" rx="1.5" fill="currentColor"/></svg><span><b>${left}%</b> battery left</span><span class="eta">· ${r.minutes} min</span>`;
     routeColor.style.animationName = callout.style.animationName = 'none';
     placePins();
     routeColor.style.animationName = callout.style.animationName = '';
@@ -1425,6 +1448,8 @@ window.addEventListener('load', placePins);
   });
   document.getElementById('arriveTrip').addEventListener('click', () => {
     if (!destination || !selectedRoute) return;
+    bikeState.battery = batteryAfter(routesFromCurrentLocation(destination)[selectedRoute]);
+    renderBattery();
     origin = destination.point;
     originName = mapName(destination);
     parkedPlace.textContent = `Last parked at ${originName}`;
@@ -1718,7 +1743,6 @@ window.addEventListener('load', placePins);
 })();
 
 // Bike state: power, lock, SOS
-const bikeState = { power: true, locked: true, sos: false };
 (function () {
   const powerBtns = document.querySelectorAll('.power-toggle');
   const lockBtns = document.querySelectorAll('.lock-toggle');
