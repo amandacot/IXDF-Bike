@@ -10,24 +10,34 @@
 <style>
   :root {
     color-scheme: dark;
-    --page: #090b0e;
+    --page: #0b0e12;
     --surface: #101419;
-    --pill: #1a2028;
-    --pill-active: #282f39;
+    --pill: #1c232c;
+    --pill-active: #303b49;
     --ink: #f1f4f8;
-    --muted: #a8b2c0;
-    --map-bg: #191e25;
-    --line: #303844;
+    --muted: #aeb9c8;
+    --map-bg: #161c24;
+    --line: #34404f;
+    --control-border: #697687;
     --glyph: #c7d0df;
+    --accent: #85b9ff;
+    --on-accent: #101419;
     --destination: #ff737d;
     --display-font: ui-monospace, "SFMono-Regular", Consolas, monospace;
     --bike-blue: #3a62c0;
-    --me: #9b8cff;
+    --me: #ac9dff;
     --ok: #7be5ab;
-    --warn: #f2b84b;
-    --danger: #e5484d;
+    --ok-surface: #17342a;
+    --warn: #ffd18a;
+    --warn-surface: #362a19;
+    --danger: #ff9da6;
+    --danger-surface: #3a222a;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  :focus-visible, .search:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
   body {
     background: var(--page);
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
@@ -68,7 +78,17 @@
   }
 
   /* ---------- Top bar ---------- */
-  .topbar { display: flex; align-items: center; gap: 10px; position: relative; z-index: 10; }
+  .topbar { display: flex; align-items: center; gap: 8px; position: relative; z-index: 10; flex: none; }
+  .greeting { flex: none; font-size: 12px; line-height: 1.15; }
+  .greeting span, .greeting strong { display: block; }
+  .greeting strong { font-size: 18px; margin-top: 3px; }
+  .topbar .search { padding: 0 8px; gap: 5px; }
+  .topbar .search svg { width: 18px; height: 18px; flex: none; }
+  .topbar .search input { font-size: 16px; }
+  @media (max-width: 359px) {
+    .topbar { gap: 6px; }
+    .greeting { font-size: 11px; }
+  }
 
   /* ---------- Recent searches popup ---------- */
   .recents {
@@ -91,10 +111,10 @@
     padding: 9px 10px; border: none; border-radius: 10px;
     background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
   }
-  .recent:hover, .recent.active { background: var(--pill); }
+  .recent:hover, .recent.active { background: var(--pill-active); }
   .recent .clock {
     flex: none; width: 34px; height: 34px; border-radius: 50%;
-    background: var(--pill); color: var(--muted);
+    background: var(--surface); color: var(--muted);
     display: flex; align-items: center; justify-content: center;
   }
   .recent .name { font-size: 16px; font-weight: 500; line-height: 1.2; }
@@ -143,7 +163,7 @@
   .place .name, .place .addr { display: block; }
   .place .text, .place-details { overflow-wrap: anywhere; }
   .place .chev { flex: none; color: var(--muted); }
-  .place.add .badge { background: transparent; border: 2px dashed var(--pill-active); }
+  .place.add .badge { background: transparent; border: 2px dashed var(--control-border); }
   .place.add .name { color: var(--muted); }
   .saved-empty { color: var(--muted); padding: 0 8px; }
 
@@ -155,7 +175,7 @@
   .place-details p { color: var(--muted); }
   .place-details label { display: grid; gap: 6px; font-size: 14px; }
   .place-details input {
-    width: 100%; padding: 10px 12px; border: 1px solid #666671; border-radius: 10px;
+    width: 100%; padding: 10px 12px; border: 1px solid var(--control-border); border-radius: 10px;
     color: var(--ink); background: var(--surface); font: inherit; font-size: 16px;
   }
   .place-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -164,8 +184,8 @@
     background: var(--pill-active); color: var(--ink); font: inherit; font-weight: 600;
     cursor: pointer;
   }
-  .place-action.primary { background: #6aa8ff; color: #111; }
-  .place-action.danger { color: #ff9a9e; }
+  .place-action.primary { background: var(--accent); color: var(--on-accent); }
+  .place-action.danger { color: var(--danger); }
   .bike-status-head h2 { font-size: 17px; }
   .trip-card { gap: 12px; padding: 0; border: 1px solid var(--line); background: var(--surface); }
   .direction-heading {
@@ -201,9 +221,10 @@
     display: flex; flex-direction: column; flex: 1 0 auto;
     border-radius: 10px;
     overflow: hidden;
-    background: var(--map-bg);
+    background: var(--pill);
   }
-  .map-toolbar { display: flex; justify-content: flex-end; padding: 4px 8px; }
+  .map-toolbar { display: flex; justify-content: space-between; align-items: center; padding: 2px 8px 2px 14px; }
+  .map-toolbar h2 { font-size: 15px; }
   .map-toggle {
     display: grid; place-items: center;
     width: 44px; height: 44px; border: 0; border-radius: 10px;
@@ -214,9 +235,10 @@
   .map-toggle[aria-expanded="true"] .expand-icon { display: none; }
   .map-toggle[aria-expanded="true"] .minimize-icon { display: block; }
   .map-canvas {
-    flex: 1 0 200px; min-height: 200px;
+    flex: 1 0 136px; min-height: 136px;
     overflow: hidden;
     position: relative;
+    background: var(--map-bg);
   }
   .map.is-expanded .map-canvas {
     flex-basis: clamp(320px, 62vh, 560px);
@@ -235,7 +257,8 @@
   .dest-pin { color: var(--destination); }
   .dest-pin[hidden] { display: none; }
   .dest-pin .label {
-    background: var(--ink); color: var(--surface);
+    background: var(--surface); color: var(--ink);
+    border: 1px solid var(--destination);
     font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 10px; white-space: nowrap;
     margin-bottom: 3px;
     max-width: 96px; overflow: hidden; text-overflow: ellipsis;
@@ -245,8 +268,8 @@
     transform: translate(-50%, -50%);
     display: flex; flex-direction: row; align-items: center; gap: 6px;
     padding: 5px 10px 5px 8px;
-    background: #111114; color: var(--ink);
-    border: 2px solid var(--route, #fff);
+    background: var(--surface); color: var(--ink);
+    border: 2px solid var(--route, var(--glyph));
     border-radius: 14px;
     box-shadow: 0 4px 14px rgba(0,0,0,.5);
     font-size: 12px; white-space: nowrap; z-index: 2;
@@ -281,7 +304,7 @@
     border: none; background: none; padding: 0; color: var(--ink); font: inherit; cursor: pointer;
   }
   .friend .bubble {
-    background: #fff; color: #111;
+    background: var(--pill-active); color: var(--ink);
     font-size: 11px; font-weight: 600; text-align: center; max-width: 100%;
     padding: 3px 8px; border-radius: 10px;
     margin-bottom: 4px; position: relative;
@@ -289,9 +312,9 @@
   }
   .friend .bubble::after {
     content: ""; position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%);
-    border: 4px solid transparent; border-bottom: 0; border-top-color: #fff;
+    border: 4px solid transparent; border-bottom: 0; border-top-color: var(--pill-active);
   }
-  .friend .more { display: none; font-weight: 400; color: #555; }
+  .friend .more { display: none; font-weight: 400; color: var(--muted); }
   .friend.open .more { display: inline; }
   .friend.open { z-index: 2; }
   .friend .avatar {
@@ -306,8 +329,7 @@
     margin: 4px 8px 8px;
     display: flex; align-items: center; gap: 10px;
     padding: 8px 10px 8px 12px;
-    background: rgba(20,20,23,.88);
-    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    background: var(--surface);
     border-radius: 14px;
   }
   .share-bar .status-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #4dd0a0; }
@@ -329,6 +351,7 @@
 
   /* ---------- Route pills (above map) ---------- */
   .routes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .routes[hidden] { display: none; }
   .route {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
     height: 40px; padding: 0 6px;
@@ -349,12 +372,21 @@
 
   /* ---------- 3D bike model (mine) ---------- */
   .bike-area {
-    display: grid; gap: 8px;
-    flex: none;
+    display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 6px;
+    align-items: start; flex: none; position: relative;
   }
+  .bike-lock-status {
+    position: absolute; z-index: 1; top: 4px; right: 4px;
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 10px; border-radius: 16px;
+    background: var(--ok-surface); color: var(--ok);
+    font-size: 12px; font-weight: 650; white-space: nowrap; pointer-events: none;
+  }
+  .bike-lock-status[data-locked="false"] { background: var(--warn-surface); color: var(--warn); }
   .bike-stage {
-    width: 100%; min-width: 0; height: clamp(164px, 46vw, 198px);
+    width: 100%; min-width: 0; height: clamp(205px, 66vw, 298px);
     position: relative;
+    background: radial-gradient(ellipse at center, #293547, transparent 70%);
     touch-action: pan-y;          /* vertical swipes scroll the page, horizontal swipes turn the bike */
     -webkit-user-select: none; user-select: none;
   }
@@ -362,39 +394,58 @@
   .bike-fallback { display: none; width: 100%; height: 100%; }
   .no-webgl .bike-fallback { display: block; }
 
-  /* ---------- Bike status above the model ---------- */
+  .parked-place { text-align: center; color: var(--muted); font-size: 13px; }
+  .set-destination {
+    display: flex; flex: none; align-items: center; gap: 12px; align-self: center;
+    min-height: 52px; padding: 4px 13px 4px 4px; border: 0; border-radius: 28px;
+    background: var(--pill); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600;
+    cursor: pointer;
+  }
+  .destination-bike { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--pill-active); }
+  .destination-arrows { margin-left: 5px; }
+
+  /* ---------- Bike status cards ---------- */
   .bike-stats {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
   }
   .stat {
-    min-width: 0; padding: 8px; border-radius: 10px;
+    position: relative;
+    min-width: 0; min-height: 70px; padding: 11px 12px; border-radius: 13px;
     background: var(--pill);
   }
   .stat dt {
     display: flex; align-items: center; gap: 4px; min-height: 15px;
     font-size: 12px; color: var(--muted); line-height: 1.2;
   }
-  .stat dt, .stat .unit { font-family: var(--display-font); }
   .stat dd {
-    font-size: 16px; font-weight: 600; line-height: 1.2; margin-top: 4px;
+    font-size: 22px; font-weight: 650; line-height: 1.2; margin-top: 4px;
   }
   .stat dt svg { flex: none; display: block; color: var(--ink); }
   .stat .battery-charge { color: var(--ok); }
-  #powerStat.on dt svg { color: var(--ok); }
-  #powerStat:not(.on) dd { color: var(--muted); }
-  #lockStat.unlocked dt svg { color: var(--warn); }
   .stat .unit { font-size: 12px; font-weight: 500; margin-left: 3px; }
-  @media (max-width: 359px) {
-    .bike-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat-details {
+    position: absolute; top: 3px; right: 3px; display: grid; place-items: center;
+    width: 44px; height: 44px; border: 0; border-radius: 10px;
+    background: transparent; color: var(--ink); cursor: pointer;
   }
-
-  /* ---------- Bottom bike controls ---------- */
-  .controls {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    justify-items: center;
-    margin-top: auto;
-    padding-top: 2px;
+  .dashboard-nav {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px;
+    flex: none; margin-top: auto;
+  }
+  .dashboard-nav button {
+    min-height: 46px; padding: 4px; border: 0; border-radius: 8px;
+    background: var(--pill); color: var(--ink); font: inherit; font-size: 11px;
+    line-height: 1.15; cursor: pointer;
+  }
+  .dashboard-nav button[aria-current="page"] {
+    background: var(--pill-active); color: var(--accent); box-shadow: inset 0 0 0 1px currentColor;
+  }
+  .dashboard-dialog [data-dashboard-panel] ul { list-style: none; }
+  .dashboard-dialog li { padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .dashboard-dialog form { margin-top: 12px; }
+  .bike-quick-actions {
+    display: grid; justify-items: center; gap: 5px; padding: 5px;
+    border-radius: 28px; background: var(--pill);
   }
   .nav-btn {
     border: none; background: none; padding: 0; font: inherit; color: var(--ink);
@@ -402,26 +453,20 @@
     cursor: pointer;
   }
   .nav-btn .circle {
-    width: 50px; height: 50px; border-radius: 50%;
-    background: var(--pill);
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--pill-active); font-size: 11px; font-weight: 650;
     display: flex; align-items: center; justify-content: center;
     transition: background .2s, color .2s, box-shadow .2s;
   }
-  .nav-btn .cap { font-size: 12px; color: var(--muted); line-height: 1; }
   .nav-btn:active .circle, .round-btn:active { background: var(--pill-active); }
 
-  /* Power: green when on, dim when off */
-  #powerBtn[aria-pressed="true"] .circle { color: var(--ok); box-shadow: inset 0 0 0 2px var(--ok); }
-  #powerBtn[aria-pressed="true"] .cap { color: var(--ok); }
-  #powerBtn[aria-pressed="false"] .circle { color: #6b6b72; }
+  #quickShare[aria-pressed="true"] .circle { color: var(--ok); box-shadow: inset 0 0 0 2px var(--ok); }
 
   /* Lock: amber + open shackle when unlocked */
   #lockBtn[aria-pressed="false"] .circle { color: var(--warn); box-shadow: inset 0 0 0 2px var(--warn); }
-  #lockBtn[aria-pressed="false"] .cap { color: var(--warn); }
 
   /* SOS */
-  #sosBtn .circle { background: var(--danger); color: #fff; font-size: 16px; font-weight: 800; letter-spacing: .04em; }
-  #sosBtn .cap { color: var(--danger); }
+  #sosBtn .circle { background: var(--danger-surface); color: var(--danger); font-size: 12px; font-weight: 800; }
   #sosBtn.active .circle { animation: sos-pulse 1.2s ease-out infinite; }
   @keyframes sos-pulse { 0% { box-shadow: 0 0 0 0 rgba(229,72,77,.7); } 100% { box-shadow: 0 0 0 14px rgba(229,72,77,0); } }
 
@@ -431,7 +476,7 @@
     width: calc(min(440px, 100%) - 32px);
     display: flex; align-items: center; gap: 12px;
     padding: 12px 14px;
-    background: #2a2a2f; color: var(--ink);
+    background: var(--pill); color: var(--ink);
     border-radius: 16px;
     box-shadow: 0 8px 24px rgba(0,0,0,.5);
     font-size: 15px; line-height: 1.3;
@@ -450,8 +495,8 @@
   .route-confirmation {
     position: fixed; inset: 0; height: fit-content;
     width: min(360px, calc(100% - 32px)); margin: auto; padding: 20px;
-    border: 1px solid var(--pill-active); border-radius: 16px;
-    background: var(--surface); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 16px;
+    background: var(--pill); color: var(--ink);
     box-shadow: 0 8px 24px rgba(0,0,0,.5);
   }
   .route-confirmation::backdrop { background: rgba(0,0,0,.6); }
@@ -487,8 +532,8 @@
     display: flex; align-items: center; justify-content: center; text-decoration: none;
   }
   .sheet .btn + .btn { margin-top: 10px; }
-  .btn-danger { background: var(--danger); color: #fff; }
-  .btn-plain { background: var(--pill); color: var(--ink); }
+  .btn-danger { background: var(--danger); color: var(--on-accent); }
+  .btn-plain { background: var(--pill-active); color: var(--ink); }
 </style>
 </head>
 <body>
@@ -498,6 +543,13 @@
 
   <!-- Search, saved locations, and profile -->
   <div class="topbar">
+    <button class="round-btn" type="button" data-dashboard="profile" aria-label="Profile">
+      <svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.2">
+        <circle cx="15" cy="10" r="6"/>
+        <path d="M3.5 28 c0-7 5-11 11.5-11 s11.5 4 11.5 11" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <div class="greeting"><span>Good evening</span><strong>Nina</strong></div>
     <label class="search">
       <svg width="30" height="30" viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="2.4">
         <circle cx="14" cy="14" r="10"/>
@@ -513,16 +565,101 @@
         <path d="M19 31 C8 23 2 17 2 10.5 A8.5 8.5 0 0 1 19 7 A8.5 8.5 0 0 1 36 10.5 C36 17 30 23 19 31 Z"/>
       </svg>
     </button>
-    <button class="round-btn" aria-label="Profile">
-      <svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.2">
-        <circle cx="15" cy="10" r="6"/>
-        <path d="M3.5 28 c0-7 5-11 11.5-11 s11.5 4 11.5 11" stroke-linecap="round"/>
-      </svg>
-    </button>
   </div>
 
+  <!-- Bike and quick controls -->
+  <div class="bike-area" id="bikeStatusHeading" tabindex="-1" role="group" aria-label="Bike status">
+    <div class="bike-quick-actions" role="group" aria-label="Bike controls">
+      <button class="nav-btn" id="quickShare" type="button" aria-pressed="false" aria-label="Share my location">
+        <span class="circle">Share</span>
+      </button>
+    <button class="nav-btn" id="lockBtn" type="button" aria-pressed="true" aria-label="Bike lock">
+      <span class="circle">
+        <svg width="28" height="33" viewBox="0 0 34 40" fill="none" stroke="currentColor" stroke-width="2.6">
+          <rect x="3" y="17" width="28" height="21" rx="3"/>
+          <path class="shackle" d="M8 17 V11 a9 9 0 0 1 18 0 V17"/>
+          <path d="M17 24 V31" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </span>
+    </button>
+    <button class="nav-btn" id="sosBtn" type="button" aria-label="Bike panic alarm (SOS)">
+      <span class="circle">SOS</span>
+    </button>
+    </div>
+  <div class="bike-lock-status" id="bikeLockStatus" data-locked="true" role="status" aria-atomic="true">
+    <svg width="13" height="15" viewBox="0 0 34 40" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+      <rect x="3" y="17" width="28" height="21" rx="3"/>
+      <path class="shackle" d="M8 17 V11 a9 9 0 0 1 18 0 V17"/>
+    </svg>
+    <span id="lockCap">Locked</span>
+  </div>
+  <div class="bike-stage" id="bikeStage" aria-label="3D model of your bike. Swipe left or right to rotate.">
+    <!-- Fallback if WebGL / three.js can't load -->
+    <svg class="bike-fallback" viewBox="0 0 340 210" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <!-- wheels -->
+      <g stroke="#d0d0d0">
+        <circle cx="70" cy="140" r="58" stroke-width="12"/>
+        <circle cx="270" cy="140" r="58" stroke-width="12"/>
+      </g>
+      <g stroke="#666" stroke-width="1">
+        <path d="M70 86 V194 M16 140 H124 M32 102 L108 178 M108 102 L32 178"/>
+        <path d="M270 86 V194 M216 140 H324 M232 102 L308 178 M308 102 L232 178"/>
+      </g>
+      <circle cx="70" cy="140" r="7" fill="#999"/>
+      <circle cx="270" cy="140" r="9" fill="#aaa"/>
+      <!-- rear rack + fender -->
+      <path d="M40 72 H110 M50 72 L70 140" stroke="#b0b0b0" stroke-width="4"/>
+      <path d="M10 130 A62 62 0 0 1 120 100" stroke="#b0b0b0" stroke-width="5"/>
+      <!-- frame (step-through) -->
+      <path d="M70 140 L150 150 L120 75" stroke="var(--bike-blue)" stroke-width="10"/>
+      <path d="M150 150 C175 110 205 80 232 50" stroke="var(--bike-blue)" stroke-width="16"/>
+      <path d="M232 50 L270 140" stroke="#b0b0b0" stroke-width="7"/>
+      <!-- seat + bars -->
+      <path d="M120 75 L115 52" stroke="#b0b0b0" stroke-width="5"/>
+      <path d="M95 50 H138" stroke="#d0d0d0" stroke-width="9"/>
+      <path d="M232 50 L240 22 L262 18" stroke="#b0b0b0" stroke-width="5"/>
+      <!-- motor + crank -->
+      <circle cx="150" cy="150" r="13" fill="#b0b0b0"/>
+      <path d="M150 150 L165 170" stroke="#999" stroke-width="4"/>
+      <text x="196" y="96" fill="#cfd6ea" font-size="9" font-family="sans-serif" transform="rotate(-48 196 96)" letter-spacing="2">E-BIKE</text>
+    </svg>
+  </div>
+  </div>
+
+  <p class="parked-place" id="parkedPlace" role="status" hidden></p>
+  <button class="set-destination" id="setDestination" type="button">
+    <span class="destination-bike" aria-hidden="true">
+      <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="17" r="3.5"/><circle cx="19" cy="17" r="3.5"/><path d="m5 17 5-9 4 9H5m9 0 3-8m2 8-3-11h-3M8 8h4"/></svg>
+    </span>
+    Set Destination
+    <svg class="destination-arrows" width="30" height="20" viewBox="0 0 30 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 4 6 6-6 6m8-12 6 6-6 6m8-12 6 6-6 6"/></svg>
+  </button>
+
+  <dl class="bike-stats" aria-label="Bike status">
+      <div class="stat">
+        <dt>Estimated range</dt>
+        <dd>31<span class="unit">mi</span></dd>
+      </div>
+      <div class="stat battery-stat">
+        <dt>
+          <svg width="19" height="12" viewBox="0 0 34 18" fill="none" aria-hidden="true">
+            <rect x="1" y="1" width="28" height="16" rx="3.5" stroke="currentColor" stroke-width="2"/>
+            <rect x="30.5" y="5.5" width="2.5" height="7" rx="1" fill="currentColor"/>
+            <rect class="battery-charge" x="3.5" y="3.5" width="19" height="11" rx="1.5" fill="currentColor"/>
+          </svg>
+          Battery
+        </dt>
+        <dd>
+          82%
+          <button class="stat-details" type="button" data-dashboard="battery" aria-label="Battery health">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-6 6M10 20H4v-6m0 6 6-6"/></svg>
+          </button>
+        </dd>
+      </div>
+  </dl>
+
   <!-- Route options and estimated ride times -->
-  <section class="routes" aria-label="Route options">
+  <section class="routes" id="routeOptions" aria-label="Route options" hidden>
     <button class="route" data-route="safest" aria-pressed="false">
       <span class="top"><svg width="15" height="17" viewBox="0 0 40 44" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linejoin="round"><path d="M20 3 L36 9 V21 C36 31 29 38 20 41 C11 38 4 31 4 21 V9 Z"/><path d="M13 22 L18 27 L28 16" stroke-linecap="round"/></svg>Safest</span>
       <span class="route-eta" hidden></span>
@@ -540,6 +677,7 @@
   <!-- GPS map placeholder -->
   <section class="map hidden-loc" id="map" aria-label="Map">
     <div class="map-toolbar">
+      <h2>Map</h2>
       <button class="map-toggle" id="mapToggle" type="button" aria-label="Expand map" aria-expanded="false" aria-controls="mapCanvas">
         <svg class="expand-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5m11 11v5h-5"/></svg>
         <svg class="minimize-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h5V4m11 11h-5v5"/></svg>
@@ -627,82 +765,6 @@
       <p class="bike-route-status" id="bikeRouteStatus" role="status"></p>
     </div>
   </section>
-
-  <!-- Bike stats + 3D bike model (swipe to rotate) -->
-  <div class="bike-status-head">
-    <h2 id="bikeStatusHeading" tabindex="-1">Bike status</h2>
-    <p id="parkedPlace" role="status" hidden></p>
-  </div>
-  <div class="bike-area">
-    <dl class="bike-stats" aria-label="Bike status">
-      <div class="stat">
-        <dt>
-          <svg width="19" height="12" viewBox="0 0 34 18" fill="none" aria-hidden="true">
-            <rect x="1" y="1" width="28" height="16" rx="3.5" stroke="currentColor" stroke-width="2"/>
-            <rect x="30.5" y="5.5" width="2.5" height="7" rx="1" fill="currentColor"/>
-            <rect class="battery-charge" x="3.5" y="3.5" width="19" height="11" rx="1.5" fill="currentColor"/>
-          </svg>
-          Battery
-        </dt>
-        <dd>82%</dd>
-      </div>
-      <div class="stat">
-        <dt>Miles left</dt>
-        <dd>31<span class="unit">mi</span></dd>
-      </div>
-      <div class="stat" id="powerStat">
-        <dt>
-          <svg width="15" height="15" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" aria-hidden="true">
-            <path d="M12 9 A14 14 0 1 0 28 9"/><path d="M20 3 V19"/>
-          </svg>
-          Power
-        </dt>
-        <dd id="powerText">On</dd>
-      </div>
-      <div class="stat" id="lockStat">
-        <dt>
-          <svg width="14" height="17" viewBox="0 0 34 40" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true">
-            <rect x="3" y="17" width="28" height="21" rx="3"/>
-            <path class="shackle" d="M8 17 V11 a9 9 0 0 1 18 0 V17"/>
-          </svg>
-          Lock
-        </dt>
-        <dd id="lockStatus"><span id="lockText">Locked</span></dd>
-      </div>
-    </dl>
-
-  <div class="bike-stage" id="bikeStage" aria-label="3D model of your bike. Swipe left or right to rotate.">
-    <!-- Fallback if WebGL / three.js can't load -->
-    <svg class="bike-fallback" viewBox="0 0 340 210" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <!-- wheels -->
-      <g stroke="#d0d0d0">
-        <circle cx="70" cy="140" r="58" stroke-width="12"/>
-        <circle cx="270" cy="140" r="58" stroke-width="12"/>
-      </g>
-      <g stroke="#666" stroke-width="1">
-        <path d="M70 86 V194 M16 140 H124 M32 102 L108 178 M108 102 L32 178"/>
-        <path d="M270 86 V194 M216 140 H324 M232 102 L308 178 M308 102 L232 178"/>
-      </g>
-      <circle cx="70" cy="140" r="7" fill="#999"/>
-      <circle cx="270" cy="140" r="9" fill="#aaa"/>
-      <!-- rear rack + fender -->
-      <path d="M40 72 H110 M50 72 L70 140" stroke="#b0b0b0" stroke-width="4"/>
-      <path d="M10 130 A62 62 0 0 1 120 100" stroke="#b0b0b0" stroke-width="5"/>
-      <!-- frame (step-through) -->
-      <path d="M70 140 L150 150 L120 75" stroke="var(--bike-blue)" stroke-width="10"/>
-      <path d="M150 150 C175 110 205 80 232 50" stroke="var(--bike-blue)" stroke-width="16"/>
-      <path d="M232 50 L270 140" stroke="#b0b0b0" stroke-width="7"/>
-      <!-- seat + bars -->
-      <path d="M120 75 L115 52" stroke="#b0b0b0" stroke-width="5"/>
-      <path d="M95 50 H138" stroke="#d0d0d0" stroke-width="9"/>
-      <path d="M232 50 L240 22 L262 18" stroke="#b0b0b0" stroke-width="5"/>
-      <!-- motor + crank -->
-      <circle cx="150" cy="150" r="13" fill="#b0b0b0"/>
-      <path d="M150 150 L165 170" stroke="#999" stroke-width="4"/>
-      <text x="196" y="96" fill="#cfd6ea" font-size="9" font-family="sans-serif" transform="rotate(-48 196 96)" letter-spacing="2">E-BIKE</text>
-    </svg>
-  </div>
-  </div>
 
   </section>
 
@@ -797,31 +859,25 @@
     </div>
   </section>
 
-  <!-- Bottom bike controls -->
-  <div class="controls" role="group" aria-label="Bike controls">
-    <button class="nav-btn" id="powerBtn" aria-pressed="true" aria-label="Bike power">
-      <span class="circle">
-        <svg width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
-          <path d="M12 9 A14 14 0 1 0 28 9"/><path d="M20 3 V19"/>
-        </svg>
-      </span>
-      <span class="cap" id="powerCap">On</span>
-    </button>
-    <button class="nav-btn" id="lockBtn" aria-pressed="true" aria-label="Bike lock">
-      <span class="circle">
-        <svg width="28" height="33" viewBox="0 0 34 40" fill="none" stroke="currentColor" stroke-width="2.6">
-          <rect x="3" y="17" width="28" height="21" rx="3"/>
-          <path class="shackle" d="M8 17 V11 a9 9 0 0 1 18 0 V17"/>
-          <path d="M17 24 V31" stroke-width="3" stroke-linecap="round"/>
-        </svg>
-      </span>
-      <span class="cap" id="lockCap">Locked</span>
-    </button>
-    <button class="nav-btn" id="sosBtn" aria-label="Bike panic alarm (SOS)">
-      <span class="circle">SOS</span>
-      <span class="cap">Panic</span>
-    </button>
-  </div>
+  <nav class="dashboard-nav" aria-label="Dashboard">
+    <button type="button" id="dashboardHome" aria-current="page">Home</button>
+    <button type="button" data-dashboard="battery">Battery<br>Health</button>
+    <button type="button" data-dashboard="history">Travel<br>History</button>
+    <button type="button" data-dashboard="security">Security<br>Settings</button>
+  </nav>
+
+  <dialog class="route-confirmation dashboard-dialog" id="dashboardDialog" aria-labelledby="dashboardTitle">
+    <h2 id="dashboardTitle"></h2>
+    <div data-dashboard-panel="profile" hidden><p>Nina</p></div>
+    <div data-dashboard-panel="battery" hidden><p><strong>82%</strong> battery</p><p><strong>31 mi</strong> estimated range</p></div>
+    <div data-dashboard-panel="history" hidden><p id="travelEmpty">No completed rides yet.</p><ul id="travelHistory"></ul></div>
+    <div data-dashboard-panel="security" hidden>
+      <p>Lock <strong id="lockText">Locked</strong></p>
+      <p>Bike power <strong id="powerText">On</strong></p>
+      <button type="button" class="place-action" id="powerBtn" aria-pressed="true" aria-label="Bike power">Turn bike power <span id="powerCap">off</span></button>
+    </div>
+    <form method="dialog"><button type="submit" class="place-action primary">Done</button></form>
+  </dialog>
 
   <dialog class="route-confirmation" id="routeConfirmation" aria-labelledby="routeConfirmationTitle" aria-describedby="routeConfirmationMessage">
     <h2 id="routeConfirmationTitle">Route sent</h2>
@@ -1032,6 +1088,7 @@ window.addEventListener('load', placePins);
   const dest = document.getElementById('destPin');
   const destLabel = document.getElementById('destLabel');
   const input = document.getElementById('searchInput');
+  const routeOptions = document.getElementById('routeOptions');
   const box = document.getElementById('recents');
   const home = document.getElementById('homeView');
   const saved = document.getElementById('savedView');
@@ -1068,6 +1125,7 @@ window.addEventListener('load', placePins);
   let sentDirections = null;
   const riderPin = document.getElementById('riderPin');
   const shareSwitch = document.getElementById('shareSwitch');
+  const quickShare = document.getElementById('quickShare');
   const shareTripButton = document.getElementById('shareTrip');
   const tripCard = document.getElementById('tripCard');
   const directionHeading = document.getElementById('directionHeading');
@@ -1095,6 +1153,7 @@ window.addEventListener('load', placePins);
 
   function renderSharing(route) {
     shareSwitch.setAttribute('aria-checked', String(locationShared));
+    quickShare.setAttribute('aria-pressed', String(locationShared));
     map.classList.toggle('hidden-loc', !locationShared);
     document.getElementById('shareLabel').textContent = locationShared ? 'Sharing location' : 'Location hidden';
     const status = !locationShared ? 'Friends can’t see you' : tripShared && route
@@ -1209,6 +1268,7 @@ window.addEventListener('load', placePins);
   }
 
   function renderRoute({ guide = false, changed = false } = {}) {
+    routeOptions.hidden = !destination;
     const routes = destination && routesFromCurrentLocation(destination);
     const route = routes?.[selectedRoute];
     let selectedPill;
@@ -1271,6 +1331,10 @@ window.addEventListener('load', placePins);
     if (focusRoute) {
       focusRoute = false;
       selectedPill.focus({ preventScroll: true });
+      routeOptions.scrollIntoView({
+        behavior: reducedMotion.matches ? 'instant' : 'smooth',
+        block: 'start',
+      });
     }
   }
 
@@ -1294,10 +1358,17 @@ window.addEventListener('load', placePins);
     else renderRoute();
   }
 
-  shareSwitch.addEventListener('click', () => {
+  function toggleLocationSharing() {
     locationShared = !locationShared;
     if (!locationShared) tripShared = false;
     renderRoute();
+  }
+  shareSwitch.addEventListener('click', toggleLocationSharing);
+  quickShare.addEventListener('click', toggleLocationSharing);
+  document.getElementById('setDestination').addEventListener('click', () => {
+    home.scrollTop = 0;
+    input.focus({ preventScroll: true });
+    open();
   });
   shareTripButton.addEventListener('click', () => {
     tripShared = !tripShared;
@@ -1306,6 +1377,10 @@ window.addEventListener('load', placePins);
   });
   document.getElementById('arriveTrip').addEventListener('click', () => {
     if (!destination || !selectedRoute) return;
+    const ride = document.createElement('li');
+    ride.textContent = `${originName} → ${mapName(destination)} · ${routeLabels[selectedRoute]}`;
+    document.getElementById('travelHistory').prepend(ride);
+    document.getElementById('travelEmpty').hidden = true;
     origin = destination.point;
     originName = mapName(destination);
     parkedPlace.textContent = `Last parked at ${originName}`;
@@ -1491,6 +1566,10 @@ window.addEventListener('load', placePins);
     close();
     navigate('#saved');
   });
+  document.getElementById('dashboardHome').addEventListener('click', () => {
+    if (activeView !== home) navigate('', true);
+    home.scrollTop = 0;
+  });
   document.getElementById('backBtn').addEventListener('click', () => {
     navigate('', true);
     savedBtn.focus({ preventScroll: true });
@@ -1586,6 +1665,19 @@ window.addEventListener('load', placePins);
 // Bike state: power, lock, SOS
 const bikeState = { power: true, locked: true, sos: false };
 (function () {
+  const dashboard = document.getElementById('dashboardDialog');
+  const title = document.getElementById('dashboardTitle');
+  const panels = dashboard.querySelectorAll('[data-dashboard-panel]');
+  const titles = { profile: 'Profile', battery: 'Battery Health', history: 'Travel History', security: 'Security Settings' };
+  document.querySelectorAll('[data-dashboard]').forEach(button => button.addEventListener('click', () => {
+    const screen = button.dataset.dashboard;
+    title.textContent = titles[screen];
+    panels.forEach(panel => { panel.hidden = panel.dataset.dashboardPanel !== screen; });
+    dashboard.showModal();
+  }));
+})();
+
+(function () {
   const powerBtn = document.getElementById('powerBtn');
   const lockBtn = document.getElementById('lockBtn');
   const sosBtn = document.getElementById('sosBtn');
@@ -1598,11 +1690,10 @@ const bikeState = { power: true, locked: true, sos: false };
 
   function render() {
     powerBtn.setAttribute('aria-pressed', String(bikeState.power));
-    document.getElementById('powerCap').textContent = bikeState.power ? 'On' : 'Off';
+    document.getElementById('powerCap').textContent = bikeState.power ? 'off' : 'on';
     document.getElementById('powerText').textContent = bikeState.power ? 'On' : 'Off';
-    document.getElementById('powerStat').classList.toggle('on', bikeState.power);
-    document.getElementById('lockStat').classList.toggle('unlocked', !bikeState.locked);
     lockBtn.setAttribute('aria-pressed', String(bikeState.locked));
+    document.getElementById('bikeLockStatus').dataset.locked = String(bikeState.locked);
     document.getElementById('lockCap').textContent = bikeState.locked ? 'Locked' : 'Unlocked';
     document.getElementById('lockText').textContent = bikeState.locked ? 'Locked' : 'Unlocked';
     document.querySelectorAll('.shackle').forEach(p => p.setAttribute('d', bikeState.locked ? CLOSED : OPEN));
